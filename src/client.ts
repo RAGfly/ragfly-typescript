@@ -387,8 +387,13 @@ export class RAGfly {
       mode: opts.mode,
       destination: wireDestination(opts.destination),
     }))) ?? {};
-    const { answer, conversation_id, ...extra } = data;
-    return { answer: (answer as string) ?? "", conversationId: (conversation_id as number) ?? null, extra };
+    const { answer, conversation_id, status, ...extra } = data;
+    return {
+      answer: (answer as string) ?? "",
+      conversationId: (conversation_id as number) ?? null,
+      status: (status as string) || "COMPLETED",
+      extra,
+    };
   }
 
   /** The authenticated prompt, identity and tools for an agent. */

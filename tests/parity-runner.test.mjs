@@ -70,5 +70,23 @@ test("search and ask map the English contract", async () => {
   assert.equal(result.documents[0].name, "Contract");
   assert.equal(result.documents[0].chunks[0].text, "clause");
   const answer = await sdk.ask({ question: "Signed?" });
-  assert.deepEqual(answer, { answer: "Yes.", conversationId: 9, extra: { citations: [] } });
+  assert.deepEqual(answer, { answer: "Yes.", conversationId: 9, status: "COMPLETED", extra: { citations: [] } });
+});
+
+test("a slow ask returns IN_PROGRESS and getAnswer delivers it later", async () => {
+  const fetch = async (url) => {
+    const body = String(url).endsWith("/v1/ask")
+      ? { status: "IN_PROGRESS", conversation_id: 7, answer: "" }
+      : { status: "COMPLETED", conversation_id: 7, answer: "Done." };
+    if (!String(url).endsWith("/v1/ask")) assert.ok(String(url).includes("/v1/conversations/7/answer"));
+    return new Response(JSON.stringify(body), { status: 200 });
+  };
+  const sdk = new RAGfly({ apiKey: "rf_test", baseUrl: "https://example.test", fetch });
+  const first = await sdk.ask({ question: "Slow question?" });
+  assert.equal(first.status, "IN_PROGRESS");
+  assert.equal(first.answer, "");
+  assert.equal("status" in first.extra, false);
+  const later = await sdk.getAnswer({ conversationId: first.conversationId });
+  assert.equal(later.status, "COMPLETED");
+  assert.equal(later.answer, "Done.");
 });

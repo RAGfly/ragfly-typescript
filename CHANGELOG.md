@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `ask()` returns `status`: `COMPLETED`, or `IN_PROGRESS` when the answer takes longer than about 25 seconds (`answer` is then empty). The server finishes it anyway.
+- New `getAnswer({ conversationId })`: the answer to the last question of a conversation (`COMPLETED`, `IN_PROGRESS`, `FAILED` or `NO_QUESTION`), without new quota. Requires a RAGfly Cloud that serves `GET /v1/conversations/{id}/answer`.
 - `search()` and `ask()` accept `destination` to read a published corpus instead of your own documents, e.g. `destination: { module: "regulation", country: "CL" }` (optional `workspaceCode`, `areaCode`). An `ask` conversation is bound to its destination. Usage stays in your organization. Errors: `PUBLIC_READ_DISABLED` (403), `DESTINATION_NOT_FOUND` (404), `INVALID_DESTINATION` (400), `CONVERSATION_DESTINATION_MISMATCH` (409).
 - New `listDestinations()`: published corpora, their regulatory areas, and whether reading them is enabled for your organization. Requires a RAGfly Cloud that serves `GET /v1/destinations`.
 

@@ -17,14 +17,16 @@ import { RAGfly } from "@ragfly/sdk";
 
 const client = new RAGfly({ apiKey: process.env.RAGFLY_API_KEY! });
 
-// RAG end to end
+// RAG end to end (a long answer returns status "IN_PROGRESS": see getAnswer below)
 const resp = await client.ask({ question: "What are the Q1 sales figures?" });
-console.log(resp.answer);
+console.log(resp.status, resp.answer);
 
 // Retrieval only
 const results = await client.search({ query: "maintenance contracts", limit: 5 });
 for (const doc of results.documents) console.log(doc.name, doc.maxSimilarity);
 ```
+
+`ask` waits up to about 25 seconds. A longer answer comes back with `status: "IN_PROGRESS"`, its `conversationId` and an empty `answer`; poll `getAnswer({ conversationId })` every few seconds until `status` is `COMPLETED` (or `FAILED`). The question is charged once.
 
 Every method takes one options object with `camelCase` keys; the SDK sends the `snake_case` names of the REST contract.
 
@@ -55,7 +57,7 @@ Create an API key from [app.ragfly.ai](https://app.ragfly.ai) → API Keys. A ke
 | Session and documents | `session`, `setActiveWorkspace`, `unsetActiveWorkspace`, `setActiveArea`, `listAreas`, `listLocations`, `listDocuments`, `getDocument`, `documentEdges`, `search`, `searchFiltered` |
 | Collections | `listCollections`, `getCollection`, `refreshCollection`, `saveCollection`, `composeCollections`, `readCollection` |
 | Queue, catalog, skills | `queue`, `listRuns`, `catalog`, `listDocumentTypes`, `listCharacteristics`, `getFunction`, `listSkills`, `getSkill`, `runSkill` |
-| Answers and agents | `ask`, `agentContext`, `runAgentTool` |
+| Answers and agents | `ask`, `getAnswer`, `agentContext`, `runAgentTool` |
 | Organization | `getOrganization`, `updateOrganization`, `draftOrganization` |
 | Usage, conversations, processes | `getUsage`, `listConversations`, `deleteConversation`, `listProcesses`, `getProcess`, `updateProcess` |
 | Operations | `listOperations`, `getOperation`, `runOperation` |

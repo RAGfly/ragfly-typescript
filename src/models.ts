@@ -33,6 +33,11 @@ export interface SearchResult {
 export interface AskResponse {
   answer: string;
   conversationId: number | null;
+  /**
+   * `COMPLETED` (`answer` is filled) or `IN_PROGRESS`: the answer is still being generated and `answer` is
+   * empty; read it later with `getAnswer({ conversationId })`, without new quota.
+   */
+  status: string;
   /** Remaining fields of the answer (citations, usage, message id…). */
   extra: Json;
 }
