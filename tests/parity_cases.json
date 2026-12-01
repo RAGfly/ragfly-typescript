@@ -38,6 +38,7 @@
     {"method": "draft_organization", "args": {"source_text": "About us", "workspace_code": "E1"}, "request": {"method": "POST", "path": "/v1/organization/draft", "query": {}, "body": {"source_text": "About us", "workspace_code": "E1"}}},
     {"method": "get_usage", "args": {}, "request": {"method": "GET", "path": "/v1/usage", "query": {}, "body": null}},
     {"method": "list_conversations", "args": {"function_code": "CHAT-USER", "limit": 3}, "request": {"method": "GET", "path": "/v1/conversations", "query": {"function_code": "CHAT-USER", "limit": "3"}, "body": null}},
+    {"method": "get_answer", "args": {"conversation_id": 5}, "request": {"method": "GET", "path": "/v1/conversations/5/answer", "query": {}, "body": null}},
     {"method": "delete_conversation", "args": {"conversation_id": 5}, "request": {"method": "DELETE", "path": "/v1/conversations/5", "query": {}, "body": null}},
     {"method": "list_processes", "args": {"status": "OPEN", "mine": true, "limit": 5, "page": 1}, "request": {"method": "GET", "path": "/v1/processes", "query": {"status": "OPEN", "mine": "true", "limit": "5", "page": "1"}, "body": null}},
     {"method": "get_process", "args": {"process_code": "338532"}, "request": {"method": "GET", "path": "/v1/processes/338532", "query": {}, "body": null}},

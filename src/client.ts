@@ -460,6 +460,13 @@ export class RAGfly {
     return this.request("GET", "/v1/conversations", { function_code: opts.functionCode, limit: opts.limit ?? 50 });
   }
 
+  /** Answer to the last question of a conversation: `status` COMPLETED (with `answer`), IN_PROGRESS
+   * (still being generated), FAILED or NO_QUESTION. Use it after an `ask` that returned IN_PROGRESS or
+   * whose connection dropped. Reading it does not use quota again. */
+  getAnswer(opts: { conversationId: number }): Promise<Json> {
+    return this.request("GET", `/v1/conversations/${segment(opts.conversationId)}/answer`) as Promise<Json>;
+  }
+
   deleteConversation(opts: { conversationId: number }): Promise<unknown> {
     return this.request("DELETE", `/v1/conversations/${segment(opts.conversationId)}`);
   }
