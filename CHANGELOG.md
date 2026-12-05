@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- New `ingestPublicUrl({ url, idempotencyKey, workspaceCode? })`: downloads and ingests one HTTPS document that anyone can open without credentials (`POST /v1/documents/public-url`). The key travels in the `Idempotency-Key` header; repeating it returns the same ingestion. Not refreshed automatically: send a new key to refresh. Needs document upload permission.
+- New `publicUrlIngestionStatus({ processCode })`: status of an earlier ingestion, without fetching again (`GET /v1/documents/public-url/{process_code}`).
+- New `saveSearchAsCollection({ query, maxDocuments?, name?, collectionType?, collectionId?, filter?, locationCode? })`: runs a search again and keeps its candidates as a new collection (`POST /v1/collections/from-search`).
+- `tests/parity_cases.json` is again an identical copy of the backend baseline.
+
 ## 0.8.0 — 2026-12-05
 
 - New `getAnsweringGuide({ module?, country? })`: how to answer from a corpus with your own model after `search` — the rules of the application that owns it, then a check to run on every draft against the results, with a second search when something is missing. Read it once before your first answer. Requires a RAGfly Cloud that serves `GET /v1/answering-guide`. Searches on a country corpus also bring `answering_guide_reminder`.

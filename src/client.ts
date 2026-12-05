@@ -113,7 +113,9 @@ export class RAGfly {
 
   // ── Transport ──────────────────────────────────────────────────────────────
 
-  private async request<T>(method: string, path: string, query: Query = {}, body?: Body): Promise<T> {
+  private async request<T>(
+    method: string, path: string, query: Query = {}, body?: Body, extraHeaders: Record<string, string> = {},
+  ): Promise<T> {
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(query)) {
       if (value !== undefined && value !== null) params.set(key, String(value));
@@ -130,6 +132,7 @@ export class RAGfly {
           Authorization: `Bearer ${this.apiKey}`,
           "Content-Type": "application/json",
           ...CLIENT_HEADER,
+          ...extraHeaders,
         },
         body: body === undefined ? undefined : JSON.stringify(body),
       });
@@ -288,6 +291,29 @@ export class RAGfly {
     return toSearchResult(data, opts.query);
   }
 
+  /**
+   * Download and ingest one HTTPS document that anyone can open without credentials. It declares the document
+   * public for its AI preparation; the indexed copy stays inside your organization and workspace. The URL is not
+   * refreshed automatically: ask again with a new `idempotencyKey` to refresh it. Repeating the same key returns
+   * the same ingestion (`idempotent: true`). Returns `process_code`, `status` (PENDING, IN_PROGRESS, COMPLETED or
+   * ERROR) and `document_code` when known; follow it with `publicUrlIngestionStatus`. `workspaceCode` must be the
+   * active workspace. `confirmPublicContent` is deprecated and ignored. Needs document upload permission.
+   */
+  ingestPublicUrl(opts: {
+    url: string; idempotencyKey: string; workspaceCode?: string; confirmPublicContent?: boolean;
+  }): Promise<Json> {
+    return this.request("POST", "/v1/documents/public-url", {}, compact({
+      url: opts.url,
+      workspace_code: opts.workspaceCode,
+      confirm_public_content: opts.confirmPublicContent ? true : undefined,
+    }), { "Idempotency-Key": opts.idempotencyKey });
+  }
+
+  /** Status of an earlier `ingestPublicUrl`, without fetching the URL again. */
+  publicUrlIngestionStatus(opts: { processCode: string }): Promise<Json> {
+    return this.request("GET", `/v1/documents/public-url/${segment(opts.processCode)}`);
+  }
+
   // ── Collections ─────────────────────────────────────────────────────────
 
   listCollections(opts: { limit?: number } = {}): Promise<Json> {
@@ -300,6 +326,29 @@ export class RAGfly {
 
   refreshCollection(opts: { collectionId: number }): Promise<Json> {
     return this.request("POST", `/v1/collections/${segment(opts.collectionId)}/refresh`);
+  }
+
+  /**
+   * Run a search again and keep its candidate documents as a new collection of the active workspace. Call it only
+   * when the person wants to keep that set: `search` stores nothing. The collection is a snapshot with no criterion,
+   * so `refreshCollection` does not apply. Only documents you can see are saved; with no candidates nothing is
+   * created (`created: false`). `maxDocuments` 1 to 200 (server default 100); `name` defaults to the query;
+   * `collectionType` "SAVED" (default) or "TEMPORARY"; `collectionId`, `filter` and `locationCode` narrow the search
+   * as in `searchFiltered`.
+   */
+  saveSearchAsCollection(opts: {
+    query: string; maxDocuments?: number; name?: string; collectionType?: string; collectionId?: number;
+    filter?: Json; locationCode?: string;
+  }): Promise<Json> {
+    return this.request("POST", "/v1/collections/from-search", {}, compact({
+      query: opts.query,
+      max_documents: opts.maxDocuments,
+      name: opts.name,
+      collection_type: opts.collectionType,
+      collection_id: opts.collectionId,
+      filter: opts.filter,
+      location_code: opts.locationCode,
+    }));
   }
 
   saveCollection(opts: { collectionId: number }): Promise<Json> {
