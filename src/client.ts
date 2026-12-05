@@ -258,6 +258,17 @@ export class RAGfly {
   }
 
   /**
+   * How to answer from a corpus with your own model after `search`: the rules of the application that owns it
+   * (for example, how to treat dates and validity in regulation), then a check to run on every draft against the
+   * search results, with a second search when something is missing. Read it once before your first answer; it
+   * comes in the language of your account. `module`: `"regulation"` for a published corpus (with `country`, e.g.
+   * `"CL"`) or `"private"` for your own documents. Omitted: the corpus your searches read by default.
+   */
+  getAnsweringGuide(opts: { module?: "private" | "regulation"; country?: string } = {}): Promise<Json> {
+    return this.request<Json>("GET", "/v1/answering-guide", { module: opts.module, country: opts.country });
+  }
+
+  /**
    * Search with a structured `filter` (`document_types`, `attributes`, `characteristics`). The catalog
    * codes the filter accepts come from `listDocumentTypes` and `listCharacteristics`.
    */
