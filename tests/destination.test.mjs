@@ -30,3 +30,37 @@ test("ask sends destination and omits it when absent", async () => {
   assert.deepEqual(JSON.parse(calls[0].init.body).destination, { module: "regulation", country: "CL" });
   assert.equal("destination" in JSON.parse(calls[1].init.body), false);
 });
+
+const REPLY = {
+  documents: [{
+    code: "D1", name: "NCG 30", rrf_score: 0.5, fs: null,
+    validity: { status: "VALID", valid_from: "1989-11-10" }, original_rerank_score: 0.9,
+    chunks: [{ text: "t", page: 2, open_url: "https://x.test/d#page=2", extra: { chunk_number: 3, similarity: 0.8 } }],
+  }],
+  total_documents: 1, total_chunks: 1, duration_ms: 12,
+  destination: { module: "regulation", country: "CL" },
+  coverage: { from: "1980-01-01" }, validity_period: { on: "2026-12-05" },
+  candidate_overview: { total: 7 },
+  answering_guide_reminder: "Read get_answering_guide once.",
+};
+
+test("search keeps the fields it does not name", async () => {
+  const result = await client(REPLY, []).search({ query: "notice", destination: { module: "regulation", country: "CL" } });
+  assert.equal(result.answeringGuideReminder, "Read get_answering_guide once.");
+  assert.deepEqual(result.extra, {
+    destination: { module: "regulation", country: "CL" }, coverage: { from: "1980-01-01" },
+    validity_period: { on: "2026-12-05" }, candidate_overview: { total: 7 },
+  });
+  const document = result.documents[0];
+  assert.deepEqual(document.extra, { validity: { status: "VALID", valid_from: "1989-11-10" }, original_rerank_score: 0.9 });
+  assert.equal(document.chunks[0].openUrl, "https://x.test/d#page=2");
+  assert.deepEqual(document.chunks[0].extra, { chunk_number: 3, similarity: 0.8 });
+});
+
+test("search without those fields leaves them empty", async () => {
+  const result = await client({ documents: [{ code: "D1", chunks: [{ text: "t" }] }] }, []).search({ query: "notice" });
+  assert.equal(result.answeringGuideReminder, null);
+  assert.deepEqual(result.extra, {});
+  assert.deepEqual(result.documents[0].extra, {});
+  assert.equal(result.documents[0].chunks[0].openUrl, null);
+});

@@ -6,6 +6,8 @@ export interface Chunk {
   text: string;
   page?: number | null;
   extra: Json;
+  /** Opens the original at this chunk (web viewer, or the public original with `#page=N`). */
+  openUrl?: string | null;
 }
 
 export interface Document {
@@ -20,6 +22,11 @@ export interface Document {
   /** How to open the original file (see `fs.how_to_open`). */
   fs?: Json | null;
   chunks: Chunk[];
+  /**
+   * Other fields of the document as the API sends them (snake_case), e.g. `validity` (whether the document
+   * applies on the searched date) and `original_rerank_score`.
+   */
+  extra: Json;
 }
 
 export interface SearchResult {
@@ -28,6 +35,13 @@ export interface SearchResult {
   totalChunks: number;
   durationMs?: number | null;
   documents: Document[];
+  /** On a country corpus: read `getAnsweringGuide()` once and check your draft. */
+  answeringGuideReminder?: string | null;
+  /**
+   * Other fields of the search response as the API sends them (snake_case), e.g. `destination`, `coverage`,
+   * `validity_period` and `candidate_overview`.
+   */
+  extra: Json;
 }
 
 export interface AskResponse {

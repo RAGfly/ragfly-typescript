@@ -47,6 +47,16 @@ function compact(values: Record<string, unknown>): Record<string, unknown> {
   return Object.fromEntries(Object.entries(values).filter(([, v]) => v !== undefined && v !== null));
 }
 
+/** Fields mapped to named properties; the rest of each object goes to its `extra`. */
+const DOCUMENT_FIELDS = new Set([
+  "code", "name", "summary", "location", "url", "rrf_score", "max_similarity", "rerank_score", "fs", "chunks",
+]);
+const SEARCH_FIELDS = new Set(["documents", "total_documents", "total_chunks", "duration_ms", "answering_guide_reminder"]);
+
+function rest(data: Json, known: Set<string>): Json {
+  return Object.fromEntries(Object.entries(data).filter(([key]) => !known.has(key)));
+}
+
 function toSearchResult(data: Json, query: string): SearchResult {
   const documents: Document[] = ((data.documents as Json[]) ?? []).map((d) => ({
     code: (d.code as string) ?? null,
@@ -62,7 +72,9 @@ function toSearchResult(data: Json, query: string): SearchResult {
       text: (c.text as string) ?? "",
       page: c.page as number | null,
       extra: (c.extra as Json) ?? {},
+      openUrl: (c.open_url as string) ?? null,
     })),
+    extra: rest(d, DOCUMENT_FIELDS),
   }));
   return {
     query,
@@ -70,6 +82,8 @@ function toSearchResult(data: Json, query: string): SearchResult {
     totalChunks: (data.total_chunks as number) ?? 0,
     durationMs: data.duration_ms as number | null,
     documents,
+    answeringGuideReminder: (data.answering_guide_reminder as string) ?? null,
+    extra: rest(data, SEARCH_FIELDS),
   };
 }
 

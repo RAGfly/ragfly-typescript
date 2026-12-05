@@ -1,5 +1,5 @@
 export { RAGfly, CLIENT_HEADER } from "./client.js";
-export type { RAGflyOptions } from "./client.js";
+export type { Destination, RAGflyOptions } from "./client.js";
 export { RAGflyError } from "./errors.js";
 export type {
   AgentContext,
@@ -17,4 +17,4 @@ export type {
   SearchResult,
 } from "./models.js";
 
-export const VERSION = "1.0.0";
+export const VERSION = "1.0.1";
