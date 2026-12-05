@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.0 — 2026-12-05
 
 - New `getAnsweringGuide({ module?, country? })`: how to answer from a corpus with your own model after `search` — the rules of the application that owns it, then a check to run on every draft against the results, with a second search when something is missing. Read it once before your first answer. Requires a RAGfly Cloud that serves `GET /v1/answering-guide`. Searches on a country corpus also bring `answering_guide_reminder`.
 - `ask()` returns `status`: `COMPLETED`, or `IN_PROGRESS` when the answer takes longer than about 25 seconds (`answer` is then empty). The server finishes it anyway.
