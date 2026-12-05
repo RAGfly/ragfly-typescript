@@ -57,7 +57,7 @@ Create an API key from [app.ragfly.ai](https://app.ragfly.ai) → API Keys. A ke
 | Session and documents | `session`, `setActiveWorkspace`, `unsetActiveWorkspace`, `setActiveArea`, `listAreas`, `listLocations`, `listDocuments`, `getDocument`, `documentEdges`, `search`, `searchFiltered`, `ingestPublicUrl`, `publicUrlIngestionStatus` |
 | Collections | `listCollections`, `getCollection`, `refreshCollection`, `saveCollection`, `composeCollections`, `readCollection`, `saveSearchAsCollection` |
 | Queue, catalog, skills | `queue`, `listRuns`, `catalog`, `listDocumentTypes`, `listCharacteristics`, `getFunction`, `listSkills`, `getSkill`, `runSkill` |
-| Answers and agents | `ask`, `getAnswer`, `getAnsweringGuide`, `agentContext`, `runAgentTool` |
+| Answers and agents | `ask`, `getAnswer`, `getAnsweringGuide`, `listDestinations`, `agentContext`, `runAgentTool` |
 | Organization | `getOrganization`, `updateOrganization`, `draftOrganization` |
 | Usage, conversations, processes | `getUsage`, `listConversations`, `deleteConversation`, `listProcesses`, `getProcess`, `updateProcess` |
 | Operations | `listOperations`, `getOperation`, `runOperation` |
@@ -91,5 +91,6 @@ try {
 
 ## Links
 
+- Full reference (every method, parameter and error): https://ragfly.ai/build/sdk-ts
 - Docs: https://api.ragfly.ai/docs
 - Site: https://ragfly.ai
