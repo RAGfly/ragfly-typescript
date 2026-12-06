@@ -35,7 +35,7 @@ export interface SearchResult {
   totalChunks: number;
   durationMs?: number | null;
   documents: Document[];
-  /** On a country corpus: read `getAnsweringGuide()` once and check your draft. */
+  /** Read `getAnsweringGuide()` once per workspace and check your draft. */
   answeringGuideReminder?: string | null;
   /**
    * Other fields of the search response as the API sends them (snake_case), e.g. `destination`, `coverage`,
