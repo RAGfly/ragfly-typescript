@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0 — 2026-12-20
+
+- `destination` reads public information from INFOfly: `{ module: "information", corpus: "UNIV" }`, with `workspaceCode` to narrow it. Without `corpus`, the only one you can read is used. It requires a subscription to INFOfly with the same account and uses your RAGfly quota. `getAnsweringGuide()` takes `module: "information"` and `corpus`. Requires a RAGfly Cloud that serves it (from 2026-12-20).
+
 ## 1.1.0 — 2026-12-06
 
 - `getAnsweringGuide()` accepts `workspaceCode`: the guide of one workspace, yours or of a published corpus. Omitted, it is still your active workspace. Requires a RAGfly Cloud that serves the parameter; an older one ignores it.

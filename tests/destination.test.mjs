@@ -64,3 +64,13 @@ test("search without those fields leaves them empty", async () => {
   assert.deepEqual(result.documents[0].extra, {});
   assert.equal(result.documents[0].chunks[0].openUrl, null);
 });
+
+test("information goes by corpus, in wire form", async () => {
+  const calls = [];
+  const sdk = client({ documents: [], guide: "g" }, calls);
+  await sdk.search({ query: "admission", destination: { module: "information", corpus: "UNIV", workspaceCode: "UDD" } });
+  await sdk.getAnsweringGuide({ module: "information", corpus: "UNIV" });
+  assert.deepEqual(JSON.parse(calls[0].init.body).destination, { module: "information", corpus: "UNIV", workspace_code: "UDD" });
+  assert.equal(calls[1].url.searchParams.get("module"), "information");
+  assert.equal(calls[1].url.searchParams.get("corpus"), "UNIV");
+});

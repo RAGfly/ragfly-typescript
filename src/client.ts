@@ -87,17 +87,23 @@ function toSearchResult(data: Json, query: string): SearchResult {
   };
 }
 
-/** Where a query reads: your own documents (default) or a published corpus such as a country's regulation. */
+/**
+ * Where a query reads: your own documents (default) or a published corpus. Regulation (REGfly) goes by `country`;
+ * information (INFOfly) by `corpus`, and without it the only one you can read is used.
+ */
 export interface Destination {
-  module: "private" | "regulation";
+  module: "private" | "regulation" | "information";
   country?: string;
+  corpus?: string;
   workspaceCode?: string;
   areaCode?: string;
 }
 
 function wireDestination(d?: Destination): Json | undefined {
   if (!d) return undefined;
-  return compact({ module: d.module, country: d.country, workspace_code: d.workspaceCode, area_code: d.areaCode });
+  return compact({
+    module: d.module, country: d.country, corpus: d.corpus, workspace_code: d.workspaceCode, area_code: d.areaCode,
+  });
 }
 
 export class RAGfly {
@@ -247,8 +253,8 @@ export class RAGfly {
   /**
    * Hybrid semantic search (vector + lexical). `collectionId` limits it to one collection; `locationCode`
    * to one visible folder subtree, for this request only. `destination` reads a published corpus instead
-   * of your documents, e.g. `{ module: "regulation", country: "CL" }` (see `listDestinations`). Usage stays
-   * in your organization.
+   * of your documents, e.g. `{ module: "regulation", country: "CL" }` or `{ module: "information", corpus: "UNIV" }`
+   * (see `listDestinations`). Usage stays in your organization.
    */
   async search(opts: {
     query: string; limit?: number; minSimilarity?: number; workspaceCode?: string; collectionId?: number; locationCode?: string;
@@ -267,8 +273,8 @@ export class RAGfly {
   }
 
   /**
-   * Published corpora you can read with `destination` (e.g. Chilean regulation), their regulatory areas,
-   * and whether reading them is enabled for your organization.
+   * Published corpora you can read with `destination` (a country's regulation or public information), their
+   * workspaces, and whether you can read them (`enabled`). Information requires a subscription to INFOfly.
    */
   listDestinations(): Promise<Json> {
     return this.request<Json>("GET", "/v1/destinations");
@@ -279,15 +285,16 @@ export class RAGfly {
    * organization and workspace, how to open each original by type of location, then a check to run on every draft
    * against the search results, with a second search when something is missing. Read it once per workspace before
    * your first answer; it comes in the language of your account. `module`: `"regulation"` for a published corpus (with `country`, e.g.
-   * `"CL"`) or `"private"` for your own documents. Omitted: the corpus your searches read by default.
+   * `"CL"`), `"information"` (with `corpus`, e.g. `"UNIV"`; omitted, the only one you can read) or `"private"` for your
+   * own documents. Omitted: the corpus your searches read by default.
    * `workspaceCode`: the workspace whose guide you want. Omitted: your active workspace, or the default one of the
    * published corpus. One you cannot read throws `RAGflyError` (404).
    */
   getAnsweringGuide(
-    opts: { module?: "private" | "regulation"; country?: string; workspaceCode?: string } = {},
+    opts: { module?: Destination["module"]; country?: string; corpus?: string; workspaceCode?: string } = {},
   ): Promise<Json> {
     return this.request<Json>("GET", "/v1/answering-guide", {
-      module: opts.module, country: opts.country, workspace_code: opts.workspaceCode,
+      module: opts.module, country: opts.country, corpus: opts.corpus, workspace_code: opts.workspaceCode,
     });
   }
 
