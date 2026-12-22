@@ -394,12 +394,22 @@ export class RAGfly {
   }
 
   /** `resolution`: count, manifest, chunks or text. */
-  readCollection(opts: { collectionId: number; resolution?: string; query?: string; limit?: number }): Promise<Json> {
-    return this.request("POST", `/v1/collections/${segment(opts.collectionId)}/read`, {}, {
+  createCollectionFromReferences(opts: {
+    references: Array<{ document_code: string; chunk_id?: number; chunk_number?: number }>;
+    name?: string; collectionType?: string;
+  }): Promise<Json> {
+    return this.request("POST", "/v1/collections/from-references", {}, compact({
+      references: opts.references, name: opts.name, collection_type: opts.collectionType,
+    }));
+  }
+
+  readCollection(opts: { collectionId: number; resolution?: string; query?: string; limit?: number; page?: number }): Promise<Json> {
+    return this.request("POST", `/v1/collections/${segment(opts.collectionId)}/read`, {}, compact({
       resolution: opts.resolution ?? "manifest",
       query: opts.query ?? "",
       limit: opts.limit ?? 50,
-    });
+      page: opts.page,
+    }));
   }
 
   // ── Queue, catalog and skills ──────────────────────────────────────────────
