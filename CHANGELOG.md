@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.0 — 2026-12-24
 
 - New `createCollectionFromAnswer({ conversationId, messageId, name, collectionType })`: saves the exact fragments behind an answer that offered a collection, without searching again (`POST /v1/collections/from-answer`). `getAnswer()` returns the `message_id`. Repeating the call returns the same collection with `reused: true`. An answer with no saved selection throws `RAGflyError` (404).
 - New `createCollectionFromReferences({ references, name, collectionType })`: saves the documents, and optionally the chunks, you list (`POST /v1/collections/from-references`).
