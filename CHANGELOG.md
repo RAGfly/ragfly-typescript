@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- New `createCollectionFromAnswer({ conversationId, messageId, name, collectionType })`: saves the exact fragments behind an answer that offered a collection, without searching again (`POST /v1/collections/from-answer`). `getAnswer()` returns the `message_id`. Repeating the call returns the same collection with `reused: true`. An answer with no saved selection throws `RAGflyError` (404).
+- New `createCollectionFromReferences({ references, name, collectionType })`: saves the documents, and optionally the chunks, you list (`POST /v1/collections/from-references`).
+- `readCollection()` accepts `resolution: "references"` and `page`.
+
 ## 1.2.0 — 2026-12-20
 
 - `destination` reads public information from INFOfly: `{ module: "information", corpus: "UNIV" }`, with `workspaceCode` to narrow it. Without `corpus`, the only one you can read is used. It requires a subscription to INFOfly with the same account and uses your RAGfly quota. `getAnsweringGuide()` takes `module: "information"` and `corpus`. Requires a RAGfly Cloud that serves it (from 2026-12-20).

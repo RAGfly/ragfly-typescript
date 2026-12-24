@@ -393,7 +393,7 @@ export class RAGfly {
     });
   }
 
-  /** `resolution`: count, manifest, chunks or text. */
+  /** Save the exact document and optional chunk references, without searching again. */
   createCollectionFromReferences(opts: {
     references: Array<{ document_code: string; chunk_id?: number; chunk_number?: number }>;
     name?: string; collectionType?: string;
@@ -413,6 +413,7 @@ export class RAGfly {
     });
   }
 
+  /** `resolution`: count, manifest, chunks, text or references. `page` reads the next page. */
   readCollection(opts: { collectionId: number; resolution?: string; query?: string; limit?: number; page?: number }): Promise<Json> {
     return this.request("POST", `/v1/collections/${segment(opts.collectionId)}/read`, {}, compact({
       resolution: opts.resolution ?? "manifest",
