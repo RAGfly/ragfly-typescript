@@ -403,6 +403,16 @@ export class RAGfly {
     }));
   }
 
+  /** Save references from an existing answer without running another search. */
+  createCollectionFromAnswer(opts: {
+    conversationId: number; messageId: number; name?: string; collectionType?: string;
+  }): Promise<Json> {
+    return this.request("POST", "/v1/collections/from-answer", {}, {
+      conversation_id: opts.conversationId, message_id: opts.messageId,
+      name: opts.name ?? "", collection_type: opts.collectionType ?? "TEMPORARY",
+    });
+  }
+
   readCollection(opts: { collectionId: number; resolution?: string; query?: string; limit?: number; page?: number }): Promise<Json> {
     return this.request("POST", `/v1/collections/${segment(opts.collectionId)}/read`, {}, compact({
       resolution: opts.resolution ?? "manifest",
